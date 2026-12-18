@@ -5,6 +5,10 @@
 /// </summary>
 public static class Payload
 {
+    internal const string WebRemixClientName = "WEB_REMIX";
+    internal const string WebRemixClientVersion = "1.20260715.04.00";
+    internal const string WebRemixUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+
     internal const string VisionOsClientName = "VISIONOS";
     internal const string VisionOsClientVersion = "1.02";
     internal const string VisionOsUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
@@ -35,13 +39,13 @@ public static class Payload
             {
                 client = new
                 {
-                    clientName = "WEB_REMIX",
-                    clientVersion = "1.20260715.04.00",
+                    clientName = WebRemixClientName,
+                    clientVersion = WebRemixClientVersion,
                     browserName = "Chrome",
                     browserVersion = "142.0.0.0",
                     osName = "Windows",
                     osVersion = "10.0",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36,gzip(gfe)",
+                    userAgent = WebRemixUserAgent + ",gzip(gfe)",
                     timeZone = "UTC",
                     utcOffsetMinutes = 0,
                     hl = "en",

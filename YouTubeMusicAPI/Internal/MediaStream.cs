@@ -22,8 +22,6 @@ internal sealed class MediaStream(
 {
     static readonly HttpClient Client = new();
 
-    const string WebUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
-
 
     readonly long segmentLength = !string.Equals(
         HttpUtility.ParseQueryString(streamInfo.Url).Get("ratebypass"),
@@ -94,7 +92,7 @@ internal sealed class MediaStream(
         {
             Payload.VisionOsClientName => Payload.VisionOsUserAgent,
             Payload.TvClientName => Payload.TvUserAgent,
-            _ => WebUserAgent
+            _ => Payload.WebRemixUserAgent
         });
         request.Headers.TryAddWithoutValidation("Accept", "*/*");
         request.Headers.TryAddWithoutValidation("Accept-Language", "en-US,en;q=0.9");

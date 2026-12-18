@@ -153,7 +153,7 @@ internal class Player(
         // Client Version
         urlQuery["cver"] = client switch
         {
-            "WEB_REMIX" => "1.20260715.04.00",
+            Payload.WebRemixClientName => Payload.WebRemixClientVersion,
             Payload.TvClientName => Payload.TvClientVersion,
             _ => throw new Exception("This client is not supported"),
         };

@@ -98,7 +98,7 @@ internal class Player(
     /// <param name="url">The url</param>
     /// <param name="signatureCipher">The signature cipher</param>
     /// <param name="cipher">The cipher</param>
-    /// <param name="poToken">The Proof of Origin Token (required for SABR Requests)</param>
+    /// <param name="poToken">The optional Proof of Origin Token</param>
     /// <returns>The deciphered url</returns>
     public string Decipher(
         string? url,
@@ -145,13 +145,9 @@ internal class Player(
             }
         }
 
-        // SABR Requests
-        if (sabr != "1")
-        {
-            if (poToken is null)
-                throw new Exception("Proof of Origin Token missing. SABR Request must include a PoToken.");
+        // Proof of Origin Token (SABR requests include it in the payload instead)
+        if (sabr != "1" && poToken is not null)
             urlQuery["pot"] = poToken;
-        }
 
         // Client Version
         urlQuery["cver"] = client switch

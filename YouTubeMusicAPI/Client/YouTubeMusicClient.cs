@@ -730,7 +730,7 @@ public class YouTubeMusicClient
         }
 
         if (isCookieAuthenticated && PoToken is null)
-            logger?.LogWarning("[YouTubeMusicClient-GetStreamingDataAsync] Cookie-authenticated streaming uses the WEB_REMIX client which requires a PoToken. Without a PoToken bound to this session and IP, streaming will likely fail with 403 (Forbidden).");
+            logger?.LogWarning("[YouTubeMusicClient-GetStreamingDataAsync] Cookie-authenticated streaming uses the WEB_REMIX client which may require a PoToken. If YouTube enforces it for this session, streaming will fail with 403 (Forbidden).");
 
         if (!isCookieAuthenticated)
         {

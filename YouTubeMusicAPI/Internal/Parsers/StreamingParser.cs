@@ -31,7 +31,7 @@ internal static class StreamingParser
     /// </summary>
     /// <param name="jsonToken">The json token containing the item data</param>
     /// <param name="player">The player for deciphering</param>
-    /// <param name="poToken">The Proof of Origin Token (required for SABR Requests)</param>
+    /// <param name="poToken">The optional Proof of Origin Token</param>
     /// <returns>The streaming data</returns>
     /// <exception cref="ArgumentNullException">Occurs when some parsed info is null</exception>
     public static StreamingData GetData(

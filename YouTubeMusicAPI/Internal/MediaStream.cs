@@ -88,13 +88,18 @@ internal sealed class MediaStream(
     {
         HttpRequestMessage request = new(HttpMethod.Get, url);
 
-        bool isVisionOsClient = HttpUtility.ParseQueryString(new Uri(url).Query).Get("c") is Payload.VisionOsClientName;
+        string? client = HttpUtility.ParseQueryString(new Uri(url).Query).Get("c");
 
-        request.Headers.TryAddWithoutValidation("User-Agent", isVisionOsClient ? Payload.VisionOsUserAgent : WebUserAgent);
+        request.Headers.TryAddWithoutValidation("User-Agent", client switch
+        {
+            Payload.VisionOsClientName => Payload.VisionOsUserAgent,
+            Payload.TvClientName => Payload.TvUserAgent,
+            _ => WebUserAgent
+        });
         request.Headers.TryAddWithoutValidation("Accept", "*/*");
         request.Headers.TryAddWithoutValidation("Accept-Language", "en-US,en;q=0.9");
 
-        if (!isVisionOsClient)
+        if (client is not Payload.VisionOsClientName and not Payload.TvClientName)
         {
             request.Headers.TryAddWithoutValidation("Origin", "https://music.youtube.com");
             request.Headers.TryAddWithoutValidation("Referer", "https://music.youtube.com/");

@@ -729,9 +729,6 @@ public class YouTubeMusicClient
             VisitorData = await baseClient.GetVisitorDataAsync(cancellationToken);
         }
 
-        if (isCookieAuthenticated && PoToken is null)
-            logger?.LogWarning("[YouTubeMusicClient-GetStreamingDataAsync] Cookie-authenticated streaming uses the WEB_REMIX client which may require a PoToken. If YouTube enforces it for this session, streaming will fail with 403 (Forbidden).");
-
         if (!isCookieAuthenticated)
         {
             // Send requests
@@ -745,19 +742,27 @@ public class YouTubeMusicClient
             StreamingData streamingData = StreamingParser.GetData(requestResponse);
             return streamingData;
         }
-        else // visionOS client does not support cookie authentication -> falling back to WebRemix client
+        else // visionOS client does not support cookie authentication -> falling back to TV client (does not require a PoToken)
         {
             Player player = await GetPlayerAsync(cancellationToken);
             
             // Send request
-            Dictionary<string, object> payload = Payload.WebRemix(GeographicalLocation, VisitorData, PoToken, player.SignatureTimestamp,
+            Dictionary<string, object> payload = Payload.Tv(GeographicalLocation, VisitorData, player.SignatureTimestamp,
                 [
                     ("videoId", id)
                 ]);
-            JObject requestResponse = await baseClient.SendRequestAsync(Endpoints.Player, payload, cancellationToken);
+            JObject requestResponse = await baseClient.SendRequestAsync(Endpoints.Player, payload, cancellationToken, Endpoints.YouTubeApiUrl);
 
             // Parse request response
-            StreamingData streamingData = StreamingParser.GetData(requestResponse, player, PoToken);
+            StreamingData streamingData = StreamingParser.GetData(requestResponse, player);
+
+            // Wait for pre-roll ads (streams are only served after they would have been played)
+            TimeSpan adsDuration = StreamingParser.GetPreRollAdsDuration(requestResponse);
+            if (adsDuration > TimeSpan.Zero)
+            {
+                logger?.LogInformation($"[YouTubeMusicClient-GetStreamingDataAsync] Waiting {adsDuration.TotalSeconds}s for pre-roll ads before streams become available...");
+                await Task.Delay(adsDuration + TimeSpan.FromSeconds(1), cancellationToken);
+            }
             return streamingData;
         }
     }

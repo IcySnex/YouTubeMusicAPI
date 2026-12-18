@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json.Linq;
+using System.Web;
 using YouTubeMusicAPI.Models.Streaming;
 
 namespace YouTubeMusicAPI.Internal.Parsers;
@@ -24,6 +25,42 @@ internal static class StreamingParser
             isLiveContent: jsonToken.SelectObject<bool>("videoDetails.isLiveContent"),
             expiresIn: TimeSpan.FromSeconds(jsonToken.SelectObject<int>("streamingData.expiresInSeconds")),
             hlsManifestUrl: jsonToken.SelectObjectOptional<string>("streamingData.hlsManifestUrl"));
+    }
+
+    /// <summary>
+    /// Parses the time until the streams become available (YouTube only serves them after the pre-roll ads)
+    /// </summary>
+    /// <param name="jsonToken">The json token containing the item data</param>
+    /// <returns>The time to wait before the streams become available</returns>
+    public static TimeSpan GetPreRollAdsDuration(
+        JObject jsonToken)
+    {
+        IEnumerable<JToken?> placementRenderers = jsonToken
+            .SelectTokens("adPlacements[*].adPlacementRenderer")
+            .Where(renderer => renderer.SelectToken("config.adPlacementConfig.kind")?.ToString() == "AD_PLACEMENT_KIND_START")
+            .Select(renderer => renderer.SelectToken("renderer.instreamVideoAdRenderer"));
+
+        IEnumerable<JToken?> slotRenderers = jsonToken
+            .SelectTokens("adSlots[*].adSlotRenderer")
+            .Where(renderer => renderer.SelectToken("adSlotMetadata.triggerEvent")?.ToString() == "SLOT_TRIGGER_EVENT_BEFORE_CONTENT")
+            .Select(renderer => renderer.SelectToken("fulfillmentContent.fulfilledLayout.playerBytesAdLayoutRenderer.renderingContent"))
+            .SelectMany(content => content is null ? Enumerable.Empty<JToken?>() : content
+                .SelectTokens("playerBytesSequentialLayoutRenderer.sequentialLayouts[*].playerBytesAdLayoutRenderer.renderingContent.instreamVideoAdRenderer")
+                .Prepend(content.SelectToken("instreamVideoAdRenderer")));
+
+        TimeSpan duration = TimeSpan.Zero;
+        foreach (JToken? renderer in placementRenderers.Concat(slotRenderers))
+        {
+            if (renderer is null)
+                continue;
+
+            if (renderer.SelectToken("skipOffsetMilliseconds")?.Value<double>() is double skipOffset)
+                duration += TimeSpan.FromMilliseconds(skipOffset);
+            else if (int.TryParse(HttpUtility.ParseQueryString(renderer.SelectToken("playerVars")?.ToString() ?? "")["length_seconds"], out int length))
+                duration += TimeSpan.FromSeconds(length);
+        }
+
+        return duration;
     }
 
     /// <summary>

@@ -76,6 +76,7 @@ internal class YouTubeMusicBase
     /// <param name="apiEndpoint">The specific API endpoint for the request</param>
     /// <param name="payload">The request payload</param>
     /// <param name="cancellationToken">The cancellation token to cancel the action</param>
+    /// <param name="apiUrl">The base url of the API</param>
     /// <exception cref="NotSupportedException">May occurs when the json serialization fails</exception>
     /// <exception cref="InvalidOperationException">May occurs when sending the web request fails</exception>
     /// <exception cref="HttpRequestException">May occurs when sending the web request fails</exception>
@@ -84,9 +85,10 @@ internal class YouTubeMusicBase
     public async Task<JObject> SendRequestAsync(
         string apiEndpoint,
         Dictionary<string, object> payload,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string apiUrl = Endpoints.MusicApiUrl)
     {
-        string url = Endpoints.MusicApiUrl + apiEndpoint;
+        string url = apiUrl + apiEndpoint;
 
         // Send request
         string response = await requestHelper.PostAndValidateAsync(url, payload, null, cancellationToken);

@@ -11,6 +11,11 @@ internal abstract class Endpoints
     public const string MusicApiUrl = "https://music.youtube.com/youtubei/v1";
 
     /// <summary>
+    /// The base url to the YouTube internal API
+    /// </summary>
+    public const string YouTubeApiUrl = "https://www.youtube.com/youtubei/v1";
+
+    /// <summary>
     /// The web url to YouTube Music
     /// </summary>
     public const string MusicWebUrl = "https://music.youtube.com";

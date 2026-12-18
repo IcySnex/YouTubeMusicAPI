@@ -281,7 +281,7 @@ internal static class Extensions
                 return GenerateWrapper(name, variableDeclId.Name, variableDeclArgs);
 
             // holy shit. why did you hard code that nFunction name chadacious ????? then why even bother letting the extractor choose the name??
-            case ExpressionStatement exprStmt when name == "nFunction" && exprStmt.Expression is AssignmentExpression assignExpr && assignExpr.Operator == Operator.Assignment && assignExpr.Right is FunctionExpression:
+            case ExpressionStatement exprStmt when name == "nFunction" && exprStmt.Expression is AssignmentExpression assignExpr && assignExpr.Operator == Operator.Assignment && assignExpr.Right is FunctionExpression or ClassExpression:
                 string? targetName = MemberToString(assignExpr.Left, analyzer.Source);
                 if (targetName is not null && targetName.StartsWith("g."))
                     return GenerateNClassWrapper(name, targetName);
@@ -306,7 +306,7 @@ internal static class Extensions
             return false;
 
         Identifier? helperName = node.Params[0] as Identifier;
-        Identifier? signatureParam = node.Params[1] as Identifier;
+        Identifier? signatureParam = node.Params[1] as Identifier ?? (node.Params[1] as AssignmentPattern)?.Left as Identifier;
         if (helperName is null || signatureParam is null)
             return false;
 

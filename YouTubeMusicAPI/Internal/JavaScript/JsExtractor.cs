@@ -458,7 +458,7 @@ internal class JsExtractor(
                     currentFunctionNode = metadata.Node;
                 else if (metadata.EmitNode is ExpressionStatement expressionStmt &&
                     expressionStmt.Expression is AssignmentExpression assignmentExpr &&
-                    assignmentExpr.Right is FunctionExpression)
+                    assignmentExpr.Right is FunctionExpression or ClassExpression)
                     currentFunctionNode = metadata.EmitNode;
             }
             else if (export.Value is VariableDeclarator variableNode && variableNode.Id is Identifier variableId)

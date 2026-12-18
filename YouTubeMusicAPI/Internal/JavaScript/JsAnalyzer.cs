@@ -135,7 +135,8 @@ internal class JsAnalyzer
 
         AstWalker.Walk(lifeBody, (currentNode, parent, ancestors) =>
         {
-            if (currentNode != lifeBody && (currentNode is FunctionDeclaration || currentNode is FunctionExpression || currentNode is ArrowFunctionExpression))
+            // Only analyze top-level statements of the IIFE
+            if (currentNode != lifeBody && parent != lifeBody)
                 return AstWalker.SKIP;
 
 
@@ -282,6 +283,7 @@ internal class JsAnalyzer
             ConditionalExpression or
             ObjectExpression or
             SequenceExpression or
+            ClassExpression or
             Identifier => true,
 
             _ => false,

@@ -114,7 +114,8 @@ internal class Player(
         string? sig = query["s"];
         string sp = query["sp"] ?? "signature";
 
-        NameValueCollection urlQuery = HttpUtility.ParseQueryString(extractedUrl);
+        Uri uri = new(extractedUrl);
+        NameValueCollection urlQuery = HttpUtility.ParseQueryString(uri.Query);
         string? nsig = urlQuery["n"];
         string? sabr = urlQuery["sabr"];
         string? client = urlQuery["c"];
@@ -157,7 +158,9 @@ internal class Player(
         };
 
         // Result
-        string result = urlQuery.ToString() ?? throw new Exception("Failed to build url with deciphered signature");
-        return result;
+        return new UriBuilder(uri)
+        {
+            Query = urlQuery.ToString()
+        }.Uri.AbsoluteUri;
     }
 }

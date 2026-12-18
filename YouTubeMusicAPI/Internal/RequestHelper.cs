@@ -118,6 +118,7 @@ internal class RequestHelper
     /// <param name="body">The body which should be serialized</param>
     /// <param name="parameters">The query parameters which should be added</param>
     /// <param name="cancellationToken">The cancellation token to cancel the action</param>
+    /// <param name="userAgent">The user agent to send instead of the default one</param>
     /// <exception cref="System.NotSupportedException">May occurs when the json serialization fails</exception>
     /// <exception cref="System.InvalidOperationException">May occurs when sending the web request fails</exception>
     /// <exception cref="System.Net.Http.HttpRequestException">May occurs when sending the web request fails</exception>
@@ -127,7 +128,8 @@ internal class RequestHelper
         string url,
         object? body = null,
         string? parameters = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? userAgent = null)
     {
         // Create HTTP request
         HttpRequestMessage request = new()
@@ -137,6 +139,8 @@ internal class RequestHelper
         };
         if (body is not null)
             request.Content = new StringContent(JsonConvert.SerializeObject(body, jsonSettings), Encoding.UTF8, "application/json");
+        if (userAgent is not null)
+            request.Headers.Add("User-Agent", userAgent);
         authentication.Prepare(request);
 
         // Send HTTP request
@@ -151,6 +155,7 @@ internal class RequestHelper
     /// <param name="body">The body which should be serialized</param>
     /// <param name="parameters">The query parameters which should be added</param>
     /// <param name="cancellationToken">The cancellation token to cancel the action</param>
+    /// <param name="userAgent">The user agent to send instead of the default one</param>
     /// <exception cref="System.NotSupportedException">May occurs when the json serialization fails</exception>
     /// <exception cref="System.InvalidOperationException">May occurs when sending the web request fails</exception>
     /// <exception cref="System.Net.Http.HttpRequestException">May occurs when sending the web request fails</exception>
@@ -160,10 +165,11 @@ internal class RequestHelper
         string uri,
         object? body = null,
         string? parameters = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? userAgent = null)
     {
         // Send HTTP request
-        HttpResponseMessage httpResponse = await PostAsync(uri, body, parameters, cancellationToken).ConfigureAwait(false);
+        HttpResponseMessage httpResponse = await PostAsync(uri, body, parameters, cancellationToken, userAgent).ConfigureAwait(false);
 
         // Parse HTTP response data
         logger?.LogDebug($"[RequestHelper-PostBodyAndValidateAsync] Parsing HTTP response.");

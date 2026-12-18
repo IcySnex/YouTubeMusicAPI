@@ -729,42 +729,96 @@ public class YouTubeMusicClient
             VisitorData = await baseClient.GetVisitorDataAsync(cancellationToken);
         }
 
-        if (!isCookieAuthenticated)
+        // Preferred client: visionOS (unauthenticated) or WEB_REMIX (authenticated)
+        try
         {
-            // Send requests
-            Dictionary<string, object> payload = Payload.VisionOs(GeographicalLocation, VisitorData, PoToken,
-                [
-                    ("videoId", id)
-                ]);
-            JObject requestResponse = await baseClient.SendRequestAsync(Endpoints.Player, payload, cancellationToken);
+            StreamingData streamingData = isCookieAuthenticated
+                ? await GetWebRemixStreamingDataAsync(id, cancellationToken)
+                : await GetVisionOsStreamingDataAsync(id, cancellationToken);
 
-            // Parse request response
-            StreamingData streamingData = StreamingParser.GetData(requestResponse);
-            return streamingData;
+            if (await IsStreamableAsync(streamingData, cancellationToken))
+                return streamingData;
+
+            logger?.LogWarning("[YouTubeMusicClient-GetStreamingDataAsync] Streams of the preferred client are not served (YouTube may enforce a PoToken for this session). Falling back to TV client...");
         }
-        else // visionOS client does not support cookie authentication -> falling back to TV client (does not require a PoToken)
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
         {
-            Player player = await GetPlayerAsync(cancellationToken);
-            
-            // Send request
-            Dictionary<string, object> payload = Payload.Tv(GeographicalLocation, VisitorData, player.SignatureTimestamp,
-                [
-                    ("videoId", id)
-                ]);
-            JObject requestResponse = await baseClient.SendRequestAsync(Endpoints.Player, payload, cancellationToken, Endpoints.YouTubeApiUrl);
-
-            // Parse request response
-            StreamingData streamingData = StreamingParser.GetData(requestResponse, player);
-
-            // Wait for pre-roll ads (streams are only served after they would have been played)
-            TimeSpan adsDuration = StreamingParser.GetPreRollAdsDuration(requestResponse);
-            if (adsDuration > TimeSpan.Zero)
-            {
-                logger?.LogInformation($"[YouTubeMusicClient-GetStreamingDataAsync] Waiting {adsDuration.TotalSeconds}s for pre-roll ads before streams become available...");
-                await Task.Delay(adsDuration + TimeSpan.FromSeconds(1), cancellationToken);
-            }
-            return streamingData;
+            logger?.LogWarning($"[YouTubeMusicClient-GetStreamingDataAsync] Getting streaming data with the preferred client failed: {ex.Message}. Falling back to TV client...");
         }
+
+        // Fallback client: TV (does not require a PoToken, but streams are only served after pre-roll ads)
+        return await GetTvStreamingDataAsync(id, cancellationToken);
+    }
+
+    async Task<StreamingData> GetVisionOsStreamingDataAsync(
+        string id,
+        CancellationToken cancellationToken = default)
+    {
+        // Send request
+        Dictionary<string, object> payload = Payload.VisionOs(GeographicalLocation, VisitorData, PoToken,
+            [
+                ("videoId", id)
+            ]);
+        JObject requestResponse = await baseClient.SendRequestAsync(Endpoints.Player, payload, cancellationToken);
+
+        // Parse request response
+        return StreamingParser.GetData(requestResponse);
+    }
+
+    async Task<StreamingData> GetWebRemixStreamingDataAsync(
+        string id,
+        CancellationToken cancellationToken = default)
+    {
+        Player player = await GetPlayerAsync(cancellationToken);
+
+        // Send request
+        Dictionary<string, object> payload = Payload.WebRemix(GeographicalLocation, VisitorData, PoToken, player.SignatureTimestamp,
+            [
+                ("videoId", id)
+            ]);
+        JObject requestResponse = await baseClient.SendRequestAsync(Endpoints.Player, payload, cancellationToken);
+
+        // Parse request response
+        return StreamingParser.GetData(requestResponse, player, PoToken);
+    }
+
+    async Task<StreamingData> GetTvStreamingDataAsync(
+        string id,
+        CancellationToken cancellationToken = default)
+    {
+        Player player = await GetPlayerAsync(cancellationToken);
+
+        // Send request
+        Dictionary<string, object> payload = Payload.Tv(GeographicalLocation, VisitorData, player.SignatureTimestamp,
+            [
+                ("videoId", id)
+            ]);
+        JObject requestResponse = await baseClient.SendRequestAsync(Endpoints.Player, payload, cancellationToken, Endpoints.YouTubeApiUrl, Payload.TvUserAgent);
+
+        // Parse request response
+        StreamingData streamingData = StreamingParser.GetData(requestResponse, player);
+
+        // Wait for pre-roll ads (streams are only served after they would have been played)
+        TimeSpan adsDuration = StreamingParser.GetPreRollAdsDuration(requestResponse);
+        if (adsDuration > TimeSpan.Zero)
+        {
+            logger?.LogInformation($"[YouTubeMusicClient-GetTvStreamingDataAsync] Waiting {adsDuration.TotalSeconds}s for pre-roll ads before streams become available...");
+            await Task.Delay(adsDuration + TimeSpan.FromSeconds(1), cancellationToken);
+        }
+
+        return streamingData;
+    }
+
+    static async Task<bool> IsStreamableAsync(
+        StreamingData streamingData,
+        CancellationToken cancellationToken = default)
+    {
+        StreamInfo? streamInfo = streamingData.StreamInfo
+            .Where(info => info.ContentLenght != long.MaxValue)
+            .OrderByDescending(info => info.ContentLenght)
+            .FirstOrDefault();
+
+        return streamInfo is null || await MediaStream.IsAvailableAsync(streamInfo, cancellationToken);
     }
 
 

@@ -15,7 +15,7 @@ public static class Payload
 
     internal const string TvClientName = "TVHTML5";
     internal const string TvClientVersion = "5.20260707";
-    internal const string TvUserAgent = "Mozilla/5.0 (ChromiumStylePlatform) Cobalt/Version";
+    internal const string TvUserAgent = "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1";
 
     /// <summary>
     /// Creates a new payload which mimics a YouTube Music web client
@@ -140,6 +140,10 @@ public static class Payload
                 {
                     clientName = TvClientName,
                     clientVersion = TvClientVersion,
+                    deviceMake = "Samsung",
+                    deviceModel = "UKS9800",
+                    osName = "Tizen",
+                    osVersion = "2.4.0",
                     userAgent = TvUserAgent,
                     timeZone = "UTC",
                     utcOffsetMinutes = 0,

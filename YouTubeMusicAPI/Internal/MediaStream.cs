@@ -65,7 +65,7 @@ internal sealed class MediaStream(
         segmentStream = null;
     }
 
-    string GetSegmentUrl(
+    static string GetSegmentUrl(
         string streamUrl,
         long from,
         long to)
@@ -251,6 +251,25 @@ internal sealed class MediaStream(
         base.Dispose(disposing);
     }
 
+
+    /// <summary>
+    /// Checks if the stream is actually served by requesting a single byte from the middle of it
+    /// (YouTube only serves the beginning of a stream when it enforces a PoToken for the session)
+    /// </summary>
+    /// <param name="streamInfo">The info about the media stream</param>
+    /// <param name="cancellationToken">The token to cancel this action</param>
+    /// <returns>True if the stream is available; otherwise, false</returns>
+    public static async Task<bool> IsAvailableAsync(
+        StreamInfo streamInfo,
+        CancellationToken cancellationToken = default)
+    {
+        long position = streamInfo.ContentLenght / 2;
+
+        using HttpRequestMessage request = CreateSegmentRequest(GetSegmentUrl(streamInfo.Url, position, position));
+        using HttpResponseMessage response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+
+        return response.IsSuccessStatusCode;
+    }
 
     /// <summary>
     /// Initilizes the media stream and resolves the first segment

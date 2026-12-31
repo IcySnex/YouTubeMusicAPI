@@ -6,9 +6,9 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 
-		<Version>3.1.1</Version>
-		<AssemblyVersion>3.1.1</AssemblyVersion>
-		<FileVersion>3.1.1</FileVersion>
+		<Version>3.1.2</Version>
+		<AssemblyVersion>3.1.2</AssemblyVersion>
+		<FileVersion>3.1.2</FileVersion>
 
 		<Title>YouTube Music API</Title>
 		<Authors>IcySnex</Authors>
@@ -25,10 +25,8 @@
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<PackageReleaseNotes>
-			- Fixed authenticated streaming failing with 403 errors when YouTube enforces a PoToken
-			- Introduced fallback to TV client when streams of the preferred client are not served
-			- Made PoToken optional for authenticated streaming
-			- Fixed other issues regarding streaming
+			- Fix parsing album info when signed in using premium account
+			- Update packages
 		</PackageReleaseNotes>
 	</PropertyGroup>
 	
@@ -48,7 +46,7 @@
 	</ItemGroup>
 	
 	<ItemGroup>
-	  <PackageReference Include="Jint" Version="4.17.0" />
+	  <PackageReference Include="Jint" Version="4.19.0" />
 	  <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.14" />
 	  <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
 	  <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
